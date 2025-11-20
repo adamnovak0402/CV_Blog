@@ -35,8 +35,27 @@
                     <h3>${post.title}</h3>
                     <p>${post.content}</p>
                     <small>Publikováno: ${post.created}</small>
+                    <div id="comments-${post.id}"></div>
                 `;
             postsContainer.appendChild(postElement);
+
+            loadComments(post.id);
+        });
+    }
+
+    async function loadComments(postId) {
+        const response = await fetch(`api/get_comments.php?post_id=${postId}`);
+        const comments = await response.json();
+        const commentsContainer = document.getElementById(`comments-${postId}`);
+
+        comments.forEach(comment => {
+            const commentElement = document.createElement('div');
+            commentElement.innerHTML = `
+                <p><strong>${comment.author}</strong> říká:</p>
+                <p>${comment.content}</p>
+                <hr>
+            `;
+            commentsContainer.appendChild(commentElement);
         });
     }
 
