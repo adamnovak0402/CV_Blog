@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog</title>
+</head>
+<body>
+<h1>Blog</h1>
+
+<div id="post-form">
+    <h2>Přidat nový příspěvek</h2>
+    <form id="addPost">
+        <input name="title" type="text" id="title" placeholder="Název příspěvku" required><br><br>
+        <textarea name="content" id="content" placeholder="Obsah příspěvku" required></textarea><br><br>
+        <button type="submit">Přidat příspěvek</button>
+    </form>
+</div>
+
+<h2>Seznam příspěvků</h2>
+<div id="posts"></div>
+
+<script>
+    loadPosts();
+    async function loadPosts() {
+        const response = await fetch('api/get_posts.php');
+        const posts = await response.json();
+        const postsContainer = document.getElementById('posts');
+        postsContainer.innerHTML = '';
+
+        posts.forEach(post => {
+            const postElement = document.createElement('div');
+            postElement.classList.add('post');
+            postElement.innerHTML = `
+                    <h3>${post.title}</h3>
+                    <p>${post.content}</p>
+                    <small>Publikováno: ${post.created}</small>
+                `;
+            postsContainer.appendChild(postElement);
+        });
+    }
+
+    document.getElementById('addPost').addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        const title = document.getElementById('title').value;
+        const content = document.getElementById('content').value;
+
+        const response = await fetch('api/add_post.php', {
+            method: 'POST',
+            body: new URLSearchParams({
+                title: title,
+                content: content
+            })
+        });
+        const result = await response.json();
+
+        if (result.message) {
+            alert(result.message);
+            loadPosts();
+        } else {
+            alert(result.error);
+        }
+
+        document.getElementById('title').value = '';
+        document.getElementById('content').value = '';
+    });
+</script>
